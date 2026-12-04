@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyCV — Créateur de CV en ligne gratuit</title>
+  <meta name="description" content="Créez votre CV en quelques minutes : choisissez un type de CV, un design, remplissez vos informations et exportez en PDF ou Word. Sans compte, sans base de données.">
+
+  <!-- Thème appliqué avant l'affichage pour éviter le flash -->
+  <script>
+    try {
+      var t = localStorage.getItem('skycv:theme');
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['Poppins', 'Inter', 'sans-serif'] },
+          colors: { cream: '#f5f9ff', night: { 800: '#111c33', 900: '#0b1324', 950: '#060b18' } },
+        },
+      },
+    };
+  </script>
+  <style type="text/tailwindcss">
+    @layer components {
+      .glass { @apply border border-white/70 bg-white/70 shadow-lg shadow-sky-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-night-900/70; }
+      .card { @apply rounded-3xl border border-slate-200/70 bg-white/85 shadow-xl shadow-sky-900/5 backdrop-blur dark:border-white/10 dark:bg-night-900/75 dark:shadow-black/20; }
+      .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/40 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60; }
+      .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-sky-300 hover:text-sky-600 disabled:pointer-events-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-sky-500 dark:hover:text-sky-300; }
+      .icon-btn { @apply inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-sky-100 hover:text-sky-600 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-sky-300; }
+      .mini-btn { @apply inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-50 hover:text-sky-600 disabled:opacity-30 dark:hover:bg-white/10 dark:hover:text-sky-300; }
+      .nav-link { @apply rounded-lg px-3 py-2 text-slate-600 transition hover:bg-sky-50 hover:text-sky-600 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-sky-300; }
+      .input { @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:ring-4 focus:ring-sky-400/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500; }
+      .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400; }
+      .eyebrow { @apply inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300; }
+      .pill { @apply rounded-full border border-slate-200 bg-white/80 px-3.5 py-1.5 text-sm font-medium text-slate-600 transition hover:border-sky-300 hover:text-sky-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-sky-500; }
+      .pill-on { @apply border-transparent bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-md shadow-blue-500/25 hover:text-white dark:text-white; }
+      .h-section { @apply font-display text-3xl font-bold tracking-tight sm:text-4xl; }
+    }
+  </style>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="bg-cream font-sans text-slate-800 antialiased selection:bg-sky-200 dark:bg-night-950 dark:text-slate-100 dark:selection:bg-sky-800">
+  <div class="site-bg" aria-hidden="true"></div>
+
+  <!-- ============================ NAVIGATION ============================ -->
+  <header id="nav" class="fixed inset-x-0 top-0 z-50">
+    <div class="mx-auto mt-3 max-w-7xl px-4">
+      <nav class="glass flex items-center justify-between gap-3 rounded-2xl px-3 py-2 sm:px-4">
+        <a href="#/" class="flex items-center gap-2.5 font-display text-lg font-bold">
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-sky-300 via-sky-500 to-blue-700 text-white shadow-lg shadow-sky-500/30">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>
+          </span>
+          <span>Sky<span class="text-sky-500">CV</span></span>
+        </a>
+
+        <div class="hidden items-center gap-1 text-sm font-medium md:flex">
+          <a href="#/" class="nav-link">Accueil</a>
+          <button type="button" data-goto="catalogue" class="nav-link">Modèles</button>
+          <button type="button" data-goto="how" class="nav-link">Comment ça marche</button>
+          <button type="button" data-goto="privacy" class="nav-link">Confidentialité</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-theme-toggle class="icon-btn" aria-label="Basculer le mode sombre" title="Mode clair / sombre">
+            <svg viewBox="0 0 24 24" class="h-5 w-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+            <svg viewBox="0 0 24 24" class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <a href="#/creer/type" class="btn-primary">Créer mon CV</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============================== ACCUEIL ============================== -->
+  <main id="view-home" data-view="home">
+
+    <!-- HERO 3D + parallaxe -->
+    <section id="hero" class="relative flex min-h-screen items-center overflow-hidden pb-16 pt-28">
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div class="hero-grid absolute inset-0" data-parallax="0.15"></div>
+        <div class="blob blob-1" data-parallax="0.35" data-depth="30"></div>
+        <div class="blob blob-2" data-parallax="0.2" data-depth="-40"></div>
+        <div class="blob blob-3" data-parallax="0.45" data-depth="20"></div>
+        <div class="orb orb-1" data-parallax="-0.25" data-depth="60"></div>
+        <div class="orb orb-2" data-parallax="0.55" data-depth="-50"></div>
+        <div class="orb orb-3" data-parallax="0.3" data-depth="80"></div>
+        <div class="ring ring-1" data-parallax="0.3" data-depth="40"></div>
+      </div>
+
+      <div class="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-4 lg:grid-cols-2">
+        <div data-parallax="-0.08">
+          <div class="reveal">
+            <span class="eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span> 6 types · 8 designs · 9 couleurs</span>
+            <h1 class="mt-6 font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+              Votre CV, <span class="text-gradient">prêt en 10 minutes</span>, sans créer de compte.
+            </h1>
+            <p class="mt-6 max-w-xl text-lg text-slate-600 dark:text-slate-300">
+              Choisissez le type de CV, un design, remplissez vos informations et regardez votre CV se construire en direct.
+              Exportez-le en <strong class="text-slate-800 dark:text-white">PDF</strong> ou en <strong class="text-slate-800 dark:text-white">Word</strong>.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="#/creer/type" class="btn-primary px-6 py-3.5 text-base">
+                Créer mon CV
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <button type="button" data-goto="catalogue" class="btn-ghost px-6 py-3.5 text-base">Voir les modèles</button>
+            </div>
+            <dl class="mt-10 grid max-w-md grid-cols-3 gap-4">
+              <div><dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Combinaisons</dt><dd class="font-display text-2xl font-bold text-sky-600 dark:text-sky-300">400+</dd></div>
+              <div><dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Prix</dt><dd class="font-display text-2xl font-bold text-sky-600 dark:text-sky-300">0 €</dd></div>
+              <div><dt class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Base de données</dt><dd class="font-display text-2xl font-bold text-sky-600 dark:text-sky-300">Aucune</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div id="hero-stack" class="stack relative h-[440px] sm:h-[560px]" aria-hidden="true">
+          <div class="stack-float">
+            <div class="stack-inner" id="hero-stack-inner">
+              <div class="stack-chip stack-chip-1 glass rounded-2xl px-4 py-2.5 text-sm font-semibold"><span class="text-sky-500">●</span> Export PDF</div>
+              <div class="stack-chip stack-chip-2 glass rounded-2xl px-4 py-2.5 text-sm font-semibold"><span class="text-blue-600">●</span> Export Word</div>
+              <div class="stack-chip stack-chip-3 glass rounded-2xl px-4 py-2.5 text-sm font-semibold"><span class="text-emerald-500">●</span> Aperçu en direct</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" data-goto="catalogue" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 md:flex" aria-label="Défiler vers les modèles">
+        <span class="flex h-9 w-6 justify-center rounded-full border-2 border-slate-300 pt-1.5 dark:border-slate-600"><span class="scroll-dot h-2 w-1 rounded-full bg-sky-500"></span></span>
+        Découvrir
+      </button>
+    </section>
+
+    <!-- CATALOGUE DES TYPES -->
+    <section id="catalogue" class="relative py-24">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <span class="eyebrow">Catalogue</span>
+          <h2 class="h-section mt-4">Un CV pour chaque étape de votre carrière</h2>
+          <p class="mt-4 text-slate-600 dark:text-slate-400">Chaque type adapte l'ordre des sections, les titres et les conseils. Choisissez le vôtre pour commencer.</p>
+        </div>
+        <div id="home-types" class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- VITRINE DES DESIGNS (parallaxe horizontale) -->
+    <section class="relative overflow-hidden py-24">
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div class="blob blob-2" style="top:10%;left:-10%;right:auto" data-parallax="-0.1"></div>
+      </div>
+      <div class="relative mx-auto max-w-7xl px-4">
+        <div class="reveal flex flex-wrap items-end justify-between gap-6">
+          <div class="max-w-xl">
+            <span class="eyebrow">Designs</span>
+            <h2 class="h-section mt-4">8 designs, des centaines de variantes</h2>
+            <p class="mt-4 text-slate-600 dark:text-slate-400">Combinez n'importe quel design avec la couleur de votre choix. L'aperçu se met à jour instantanément.</p>
+          </div>
+          <a href="#/creer/type" class="btn-ghost">Commencer maintenant →</a>
+        </div>
+      </div>
+      <div class="relative mt-14">
+        <div id="showcase-track" data-parallax-x="420" class="flex w-max gap-6 px-4" style="margin-left:-6vw"></div>
+      </div>
+    </section>
+
+    <!-- COMMENT ÇA MARCHE -->
+    <section id="how" class="relative py-24">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <span class="eyebrow">Simple & rapide</span>
+          <h2 class="h-section mt-4">Comment ça marche ?</h2>
+        </div>
+        <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" id="how-steps">
+          <!-- étapes générées dans app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIDENTIALITÉ -->
+    <section id="privacy" class="relative py-24">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="card reveal relative overflow-hidden p-8 sm:p-12">
+          <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-sky-300/30 blur-3xl dark:bg-sky-600/20" data-parallax="-0.12" aria-hidden="true"></div>
+          <div class="relative grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <span class="eyebrow">Zéro base de données</span>
+              <h2 class="h-section mt-4">Vos données restent chez vous</h2>
+              <p class="mt-4 text-slate-600 dark:text-slate-400">
+                SkyCV fonctionne entièrement dans votre navigateur. Rien n'est envoyé sur un serveur : votre CV est
+                sauvegardé automatiquement dans le stockage local de votre appareil, et vous pouvez l'exporter en fichier
+                <code class="rounded bg-sky-100 px-1.5 py-0.5 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">.json</code> pour le reprendre plus tard.
+              </p>
+            </div>
+            <ul class="grid gap-4 sm:grid-cols-2">
+              <li class="rounded-2xl border border-sky-100 bg-sky-50/70 p-5 dark:border-sky-500/20 dark:bg-sky-500/5"><p class="font-semibold">Sauvegarde auto</p><p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Fermez l'onglet, revenez : tout est là.</p></li>
+              <li class="rounded-2xl border border-sky-100 bg-sky-50/70 p-5 dark:border-sky-500/20 dark:bg-sky-500/5"><p class="font-semibold">Sans inscription</p><p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Aucun compte, aucun e-mail demandé.</p></li>
+              <li class="rounded-2xl border border-sky-100 bg-sky-50/70 p-5 dark:border-sky-500/20 dark:bg-sky-500/5"><p class="font-semibold">PDF & Word</p><p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Envoyez votre CV dans le format demandé.</p></li>
+              <li class="rounded-2xl border border-sky-100 bg-sky-50/70 p-5 dark:border-sky-500/20 dark:bg-sky-500/5"><p class="font-semibold">Import / export</p><p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Transférez votre CV d'un appareil à l'autre.</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPEL À L'ACTION -->
+    <section class="relative pb-24">
+      <div class="mx-auto max-w-7xl px-4">
+        <div class="reveal relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-400 via-sky-500 to-blue-700 px-6 py-16 text-center text-white shadow-2xl shadow-blue-500/30 sm:px-12">
+          <div class="orb" style="width:120px;height:120px;top:-30px;left:8%" data-parallax="-0.15" aria-hidden="true"></div>
+          <div class="orb" style="width:60px;height:60px;bottom:20px;right:10%" data-parallax="0.2" aria-hidden="true"></div>
+          <h2 class="relative font-display text-3xl font-bold sm:text-4xl">Prêt·e à décrocher le poste ?</h2>
+          <p class="relative mx-auto mt-4 max-w-xl text-sky-50">Créez un CV professionnel en quelques minutes, gratuitement.</p>
+          <a href="#/creer/type" class="relative mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 font-semibold text-blue-700 shadow-xl transition hover:-translate-y-0.5">Créer mon CV gratuitement →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-200/70 py-10 text-center text-sm text-slate-500 dark:border-white/10 dark:text-slate-400">
+      © <span id="year"></span> SkyCV — Créateur de CV sans base de données.
+    </footer>
+  </main>
+
+  <!-- ============================== CRÉATEUR ============================== -->
+  <main id="view-builder" data-view="builder" class="hidden min-h-screen pb-24 pt-24 sm:pt-28">
+    <div class="mx-auto max-w-7xl px-4">
+
+      <!-- Étapes -->
+      <ol id="stepper" class="glass mb-8 grid grid-cols-4 gap-1 rounded-2xl p-1.5 text-sm font-medium"></ol>
+
+      <!-- Étape 1 : type -->
+      <section data-step="type" class="hidden">
+        <div class="mb-8 max-w-2xl">
+          <h1 class="h-section">Quel type de CV voulez-vous créer ?</h1>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">Le type définit l'ordre des sections et des exemples adaptés. Vous pourrez en changer à tout moment.</p>
+        </div>
+        <div id="types-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+
+      <!-- Étape 2 : design -->
+      <section data-step="design" class="hidden">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div class="max-w-2xl">
+            <h1 class="h-section">Choisissez votre design</h1>
+            <p class="mt-3 text-slate-600 dark:text-slate-400">Les modèles recommandés pour <strong id="design-type-name" class="text-sky-600 dark:text-sky-300"></strong> apparaissent en premier.</p>
+          </div>
+          <a href="#/creer/type" class="btn-ghost">← Changer de type</a>
+        </div>
+        <div class="card mb-8 flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div id="design-type-pills" class="flex flex-wrap gap-2"></div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Couleur</span>
+            <div data-palettes class="flex flex-wrap items-center gap-2.5 p-1"></div>
+          </div>
+        </div>
+        <div id="designs-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </section>
+
+      <!-- Étape 3 : informations -->
+      <section data-step="infos" class="hidden">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 class="h-section">Remplissez vos informations</h1>
+            <p class="mt-2 text-slate-600 dark:text-slate-400">Tout est enregistré automatiquement dans votre navigateur.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="load-sample" class="btn-ghost">Charger l'exemple</button>
+            <button type="button" data-action="clear" class="btn-ghost hover:!border-rose-300 hover:!text-rose-600">Tout effacer</button>
+          </div>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+          <form id="editor-form" class="space-y-4" autocomplete="on" onsubmit="return false"></form>
+
+          <aside id="preview-panel" class="self-start lg:sticky lg:top-24">
+            <div class="card p-4">
+              <div class="mb-4 flex flex-wrap items-center gap-3">
+                <label class="sr-only" for="ed-design">Design</label>
+                <select id="ed-design" class="input !w-auto !py-2"></select>
+                <div data-palettes class="flex flex-wrap items-center gap-2 p-1"></div>
+              </div>
+              <div class="preview-scroll max-h-[70vh] overflow-auto rounded-2xl bg-slate-100 p-3 sm:p-5 dark:bg-night-950/80 lg:max-h-[calc(100vh-16rem)]">
+                <div id="editor-preview" class="fit mx-auto rounded shadow-2xl shadow-slate-900/20"></div>
+              </div>
+              <div class="mt-4 flex items-center justify-between gap-3">
+                <p id="page-count" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                <a href="#/creer/export" class="btn-primary">Terminer & exporter →</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Étape 4 : export -->
+      <section data-step="export" class="hidden">
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div class="rounded-3xl bg-slate-100 p-3 sm:p-8 dark:bg-night-900/60">
+            <div id="export-preview" class="fit mx-auto max-w-[794px] rounded shadow-2xl shadow-slate-900/25"></div>
+          </div>
+
+          <div class="space-y-5 self-start lg:sticky lg:top-24">
+            <div class="card p-6">
+              <h1 class="font-display text-2xl font-bold">Votre CV est prêt 🎉</h1>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Téléchargez-le dans le format de votre choix.</p>
+              <label class="mt-5 block">
+                <span class="label">Nom du fichier</span>
+                <input id="export-name" class="input" type="text" spellcheck="false">
+              </label>
+              <div class="mt-5 grid gap-3">
+                <button type="button" data-export="pdf" class="btn-primary py-3 text-base">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                  Télécharger en PDF
+                </button>
+                <button type="button" data-export="word" class="btn-ghost py-3 text-base">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9.5 12l1.2 5 1.3-3.5 1.3 3.5 1.2-5"/></svg>
+                  Télécharger en Word (.doc)
+                </button>
+                <button type="button" data-export="print" class="btn-ghost">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>
+                  Imprimer / PDF vectoriel
+                </button>
+              </div>
+              <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">Astuce : « Imprimer » puis « Enregistrer au format PDF » produit un PDF avec du texte sélectionnable.</p>
+            </div>
+
+            <div class="card p-6">
+              <h2 class="font-semibold">Récapitulatif</h2>
+              <dl id="export-summary" class="mt-3 space-y-2 text-sm"></dl>
+            </div>
+
+            <div class="card p-6">
+              <h2 class="font-semibold">Sauvegarder pour plus tard</h2>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Aucune base de données : gardez une copie de votre CV en fichier.</p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button type="button" data-export="json" class="btn-ghost">Exporter (.json)</button>
+                <label class="btn-ghost cursor-pointer">Importer
+                  <input type="file" accept="application/json,.json" data-import class="hidden">
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="print-area"></div>
+  <div id="toasts" class="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-2" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/templates.js" defer></script>
+  <script src="js/export.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
